@@ -87,5 +87,7 @@ declare global {
 	}
 
 	// Also add the class to the window so we can do feature detection
-	interface Window { BarcodeDetector: BarcodeDetector }
+	interface Window {
+		BarcodeDetector: typeof BarcodeDetector | typeof import('@undecaf/barcode-detector-polyfill').BarcodeDetectorPolyfill;
+	}
 }
