@@ -33,7 +33,7 @@
   },
   "dependencies": {
     "@tabler/icons": "^3.48.0",
-    "@undecaf/barcode-detector-polyfill": "^0.9.23",
+    "@undecaf/barcode-detector-polyfill": "^0.9.24",
     "clsx": "^2.1.1",
     "jsbarcode": "^3.12.3",
     "kelpui": "^1.17.2",

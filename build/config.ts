@@ -24,6 +24,7 @@ export const config: BuildOptions = {
 		fileURLToPath(import.meta.resolve('../src/webmanifest/webmanifest.ts')),
 		fileURLToPath(import.meta.resolve('../src/app/index.ejs')),
 	],
+	external: ['module'],
 	format: 'esm',
 	loader: {
 		'.ico': 'copy',
@@ -33,7 +34,6 @@ export const config: BuildOptions = {
 	},
 	jsx: 'automatic',
 	jsxImportSource: 'preact',
-	platform: 'node', // needed for BarcodeDecoderPolyfill
 	plugins: [
 		svgr({ icon: true, /* strip `width` & `height` attrs */ }),
 		compileWebManifestPlugin(),
