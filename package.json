@@ -62,7 +62,7 @@
     "esbuild-plugin-replace": "^2.0.0",
     "esbuild-plugin-svgr": "^3.1.1",
     "mime-types": "^3.0.2",
-    "type-fest": "^5.10.0",
+    "type-fest": "^6.0.3",
     "typescript": "^7.0.2"
   },
   "optionalDependencies": {
