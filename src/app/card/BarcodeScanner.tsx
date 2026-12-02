@@ -10,6 +10,7 @@ import { useToaster } from '../toaster/context.tsx';
 import styles from './BarcodeScanner.module.css';
 import type { PropsWithChildren } from 'preact/compat';
 import { FLAG_KEYS, settings } from '../storage/settings.ts';
+import type BarcodeDetector from './BarcodeDetector.d.ts';
 
 
 type BarcodeProps = {
@@ -92,7 +93,7 @@ export default function Barcode({
 
 			// Fresh detector per attempt: each instance is used exactly once,
 			// so we never hit the "second detect() hangs" bug.
-			const detector = new BarcodeDetector();
+			const detector = new window.BarcodeDetector();
 			const codes = await detector.detect(video);
 			if (codes.length) return codes;
 		}
