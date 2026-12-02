@@ -4,7 +4,7 @@ import type { Dispatch, StateUpdater } from 'preact/hooks';
 export const hasBarcodeDetector = await (async () => {
 	if (!('BarcodeDetector' in window)) {
 		return import('@undecaf/barcode-detector-polyfill')
-			.then(({ BarcodeDetectorPolyfill }) => window['BarcodeDetector'] = BarcodeDetectorPolyfill)
+			.then((m) => window['BarcodeDetector'] = m.BarcodeDetectorPolyfill as any as BarcodeDetector)
 			.then(
 				() => true,
 				() => false,
