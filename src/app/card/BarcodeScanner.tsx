@@ -24,6 +24,7 @@ export default function Barcode({
 	src,
 }: BarcodeProps) {
 	const { push } = useToaster();
+	const ac = useRef(new AbortController());
 	const video = useRef<HTMLVideoElement>(null);
 	const [isScanning, setIsScanning] = useState(false);
 
@@ -59,11 +60,53 @@ export default function Barcode({
 		if (!tracks) return;
 
 		for (const track of tracks) track.stop();
+		ac.current.abort();
 		video.current!.srcObject = null;
 		setIsScanning(false);
 	}
 
 	useEffect(() => stopScanner, []); // Clean up any active scanner on unmount to avoid memory leaks
+
+	const nextFrame = (video: HTMLVideoElement) => new Promise<void>(
+		(r) => 'requestVideoFrameCallback' in video
+			? video.requestVideoFrameCallback(() => r())
+			: requestAnimationFrame(() => r())
+  );
+
+	async function scan(
+		video: HTMLVideoElement,
+		{
+			signal,
+			deadline = Infinity,
+		}: Partial<{
+			signal: AbortSignal,
+			/** milliseconds */
+			deadline: number,
+		}> = {}
+	) {
+		const giveUpAt = performance.now() + deadline;
+
+		while (!signal?.aborted && performance.now() < giveUpAt) {
+			await nextFrame(video);
+			if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) continue;
+
+			// Fresh detector per attempt: each instance is used exactly once,
+			// so we never hit the "second detect() hangs" bug.
+			const detector = new BarcodeDetector();
+			const codes = await detector.detect(video);
+			if (codes.length) return codes;
+		}
+
+		push({
+			dismissable: true,
+			duration: -1,
+			heading: 'Barcode scanning failed',
+			kind: 'warning',
+			message: 'No barcode detected in the camera’s frame.',
+		});
+
+		return []; // cancelled or timed out
+	}
 
 	const startScanner = () => {
 		navigator.mediaDevices.getUserMedia({
@@ -85,9 +128,11 @@ export default function Barcode({
 	 * `BarcodeDetector.detect` checks the _current_ frame of the video feed, and then stops 😪 so it
 	 * has to be called continuously, effectively on every frame.
 	 */
-	const captureBarcode = () => video.current && (new BarcodeDetector())
-		.detect(video.current)
-		.then(handleScanEnded);
+	const captureBarcode = () => {
+		if (!video.current) return;
+
+		scan(video.current, { signal: ac.current.signal, deadline: 60_000 }).then(handleScanEnded);
+	};
 
 	/** The scan result of the current frame. */
 	const handleScanEnded = ([barcode]: Awaited<ReturnType<BarcodeDetector['detect']>>) => {
