@@ -33,6 +33,7 @@
   },
   "dependencies": {
     "@tabler/icons": "^3.51.0",
+    "@undecaf/barcode-detector-polyfill": "^0.9.24",
     "clsx": "^2.1.1",
     "jsbarcode": "^3.12.3",
     "kelpui": "^1.17.2",
@@ -51,15 +52,17 @@
     "@types/ejs": "^3.1.5",
     "@types/lodash.debounce": "^4.0.9",
     "@types/mime-types": "^3.0.1",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/serviceworker": "^0.0.210",
     "@types/web-app-manifest": "^1.0.9",
     "canvas": "^3.2.3",
     "ejs": "^7.0.2",
     "esbuild": "^0.25.12",
+    "esbuild-plugin-copy": "^2.1.1",
+    "esbuild-plugin-replace": "^2.0.0",
     "esbuild-plugin-svgr": "^3.1.1",
     "mime-types": "^3.0.2",
-    "type-fest": "^5.10.0",
+    "type-fest": "^6.0.3",
     "typescript": "^7.0.2"
   },
   "optionalDependencies": {
