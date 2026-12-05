@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 
 import ScanBarcode from '@tabler/icons/outline/barcode.svg';
 
@@ -54,19 +54,30 @@ export default function Barcode({
 		}
 	}, []);
 
-	function stopScanner() {
+	/** Clean up any active scanner on unmount to avoid memory leaks */
+	const stopScanner = useCallback(function stopScanner(stream = video.current?.srcObject) {
 		// @ts-expect-error https://github.com/microsoft/TypeScript/issues/51671
-		const tracks = video.current?.srcObject?.getTracks();
+		const tracks = stream?.getTracks();
 
 		if (!tracks) return;
 
 		for (const track of tracks) track.stop();
 		ac.current.abort();
-		video.current!.srcObject = null;
+		if (video.current) video.current.srcObject = null;
 		setIsScanning(false);
-	}
+	}, []);
 
-	useEffect(() => stopScanner, []); // Clean up any active scanner on unmount to avoid memory leaks
+	/**
+	 * This ref setter is necessary to avoid an orphaned camera stream (MeCards/MeCards#77):
+	 * `useEffect`’s unmount runs _after_ the `<video>` element has been removed from the DOM, so its
+	 * `ref` would otherwise already be voided, losing the connection needed to stop the camera.
+	 *
+	 * https://github.com/MeCards/MeCards/issues/77
+	 */
+	const setVideoRef = useCallback(function setVideoRef(ref: HTMLVideoElement | null) {
+		if (!ref) stopScanner();
+		video.current = ref;
+	}, [stopScanner]);
 
 	const nextFrame = (video: HTMLVideoElement) => new Promise<void>(
 		(r) => 'requestVideoFrameCallback' in video
@@ -110,12 +121,18 @@ export default function Barcode({
 	}
 
 	const startScanner = () => {
+		const elm = video.current
+		if (!elm) return;
+		if (ac.current.signal.aborted) ac.current = new AbortController();
+
 		navigator.mediaDevices.getUserMedia({
 			audio: false,
 			video: { facingMode: 'environment' },
 		})
 			.then((stream) => {
-				video.current!.srcObject = stream;
+				if (video.current !== elm) return stopScanner(stream);
+
+				if (video.current) video.current.srcObject = stream;
 				setIsScanning(true);
 			});
 
@@ -164,7 +181,7 @@ export default function Barcode({
 				onCanPlay={captureBarcode}
 				playsInline
 				preload="auto"
-				ref={video}
+				ref={setVideoRef}
 			/>
 		</div>
 	);
