@@ -55,9 +55,9 @@ export default function Barcode({
 	}, []);
 
 	/** Clean up any active scanner on unmount to avoid memory leaks */
-	const stopScanner = useCallback(function stopScanner() {
+	const stopScanner = useCallback(function stopScanner(stream = video.current?.srcObject) {
 		// @ts-expect-error https://github.com/microsoft/TypeScript/issues/51671
-		const tracks = video.current?.srcObject?.getTracks();
+		const tracks = stream?.getTracks();
 
 		if (!tracks) return;
 
@@ -75,7 +75,7 @@ export default function Barcode({
 	 * https://github.com/MeCards/MeCards/issues/77
 	 */
 	const setVideoRef = useCallback(function setVideoRef(ref: HTMLVideoElement | null) {
-		if (!ref) return stopScanner();
+		if (!ref) stopScanner();
 		video.current = ref;
 	}, [stopScanner]);
 
@@ -129,14 +129,11 @@ export default function Barcode({
 			video: { facingMode: 'environment' },
 		})
 			.then((stream) => {
-				if (video.current !== elm) throw new Error(
-					'The <video> element changed mid-flight or is gone; aborting camera.'
-				);
+				if (video.current !== elm) return stopScanner(stream);
 
-				video.current!.srcObject = stream;
+				if (video.current) video.current.srcObject = stream;
 				setIsScanning(true);
-			})
-			.catch(stopScanner);
+			});
 
 		//! This MUST be called **directly** (and synchronously) in the user-triggered event handler
 		//! NOT inside `getUserMedia`
