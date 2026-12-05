@@ -123,6 +123,7 @@ export default function Barcode({
 	const startScanner = () => {
 		const elm = video.current
 		if (!elm) return;
+		if (ac.current.signal.aborted) ac.current = new AbortController();
 
 		navigator.mediaDevices.getUserMedia({
 			audio: false,
