@@ -63,7 +63,7 @@ export default function Barcode({
 
 		for (const track of tracks) track.stop();
 		ac.current.abort();
-		video.current!.srcObject = null;
+		if (video.current) video.current.srcObject = null;
 		setIsScanning(false);
 	}, []);
 
