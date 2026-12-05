@@ -45,6 +45,10 @@ jobs:
       - name: Create prod build
         run: node --run build:prod
 
+      - name: Create (SPA) 404 symlink
+        run: ln -s index.html 404.html
+        working-directory: ./docs
+
       - name: Commit to GH Pages branch
         env:
           VERSION: ${{ github.event.release.tag_name }}
@@ -63,8 +67,3 @@ jobs:
           fi
           git commit -m "release: ${VERSION}"
           git push origin prod
-
-      # Do after pjson.version update so it doesn’t get committed
-      - name: Create (SPA) 404 symlink
-        run: ln -s index.html 404.html
-        working-directory: ./docs
