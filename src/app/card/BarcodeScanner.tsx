@@ -54,6 +54,19 @@ export default function Barcode({
 		}
 	}, []);
 
+	/**
+	 * This ref setter is necessary to avoid an orphaned camera stream (MeCards/MeCards#77):
+	 * `useEffect`’s unmount runs _after_ the `<video>` element has been removed from the DOM, so its
+	 * `ref` would otherwise already be voided, losing the connection needed to stop the camera.
+	 *
+	 * https://github.com/MeCards/MeCards/issues/77
+	 */
+	function setVideoRef(ref: HTMLVideoElement | null) {
+		if (!ref) if (isScanning) return stopScanner();
+		video.current = ref;
+	}
+
+	/** Clean up any active scanner on unmount to avoid memory leaks */
 	function stopScanner() {
 		// @ts-expect-error https://github.com/microsoft/TypeScript/issues/51671
 		const tracks = video.current?.srcObject?.getTracks();
@@ -65,8 +78,6 @@ export default function Barcode({
 		video.current!.srcObject = null;
 		setIsScanning(false);
 	}
-
-	useEffect(() => stopScanner, []); // Clean up any active scanner on unmount to avoid memory leaks
 
 	const nextFrame = (video: HTMLVideoElement) => new Promise<void>(
 		(r) => 'requestVideoFrameCallback' in video
@@ -164,7 +175,7 @@ export default function Barcode({
 				onCanPlay={captureBarcode}
 				playsInline
 				preload="auto"
-				ref={video}
+				ref={setVideoRef}
 			/>
 		</div>
 	);
