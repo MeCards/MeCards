@@ -45,6 +45,10 @@ jobs:
       - name: Create prod build
         run: node --run build:prod
 
+      - name: Create (SPA) 404 page
+        run: cp index.html 404.html
+        working-directory: ./docs
+
       - name: Commit to GH Pages branch
         env:
           VERSION: ${{ github.event.release.tag_name }}

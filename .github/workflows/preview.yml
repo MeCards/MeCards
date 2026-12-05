@@ -127,6 +127,11 @@ jobs:
       - name: Create prod build
         run: node --run build:prod
 
+      # Do after pjson.version update so it doesn’t get committed
+      - name: Create (SPA) 404 symlink
+        run: ln -s index.html 404.html
+        working-directory: ./docs
+
       - name: Upload docs artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
