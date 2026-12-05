@@ -17,6 +17,7 @@ import Toaster from '../toaster/Toaster.tsx';
 const About = lazy(() => import('../About.tsx'));
 const CardEdit = lazy(() => import('../card/CardEdit.tsx'));
 const CardList = lazy(() => import('../card/CardList.tsx'));
+const P404 = lazy(() => import('../404.tsx'));
 
 export function App() {
 	return (
@@ -31,6 +32,7 @@ export function App() {
 						<Route path="/" component={CardList} />
 						<Route path="/about" component={About} />
 						<Route path="/card/:id" component={({ path }) => <CardEdit key={path} />} />
+						<Route default component={P404} />
 					</Router>
 
 					<AppNav />
