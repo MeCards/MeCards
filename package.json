@@ -55,7 +55,7 @@
     "@types/node": "^26.6.12",
     "@types/serviceworker": "^0.0.211",
     "@types/web-app-manifest": "^1.0.9",
-    "canvas": "^3.2.3",
+    "canvas": "^3.2.5",
     "ejs": "^7.0.2",
     "esbuild": "^0.25.12",
     "esbuild-plugin-copy": "^2.1.1",
